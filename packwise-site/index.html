@@ -323,7 +323,7 @@ button{font:inherit;cursor:pointer}
     <p>Imagine if your suitcase could talk to you.</p>
     <div class="what">Tell PackWise where you're going and it builds your packing list from the weather, checks that your bag fits, and talks you through packing.</div>
     <div class="vet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Veteran owned and operated</div>
-    <small>Never guess what to pack again. Prototype v0.24</small>
+    <small>Never guess what to pack again. Prototype v0.25</small>
   </div>
   <style>
   .hero .what{font-size:14.5px;line-height:1.45;color:var(--on-band);margin-top:8px;max-width:60ch}
@@ -592,6 +592,7 @@ button{font:inherit;cursor:pointer}
         <p class="lstage" id="lStage" aria-live="polite"></p>
         <div class="lbar" aria-hidden="true"><i id="lFill"></i></div>
         <p class="lhint">This usually takes under a minute. Hang tight, no need to tap again.</p>
+        <p class="lfb">When your list is ready, don't forget to tap <b>Give feedback</b> at the bottom. It really helps us!</p>
         <p class="ltip" id="lTip"><span>Packing tip</span><b id="lTipText"></b></p>
       </div>
       <p class="status" id="status" role="status"></p>
@@ -616,6 +617,7 @@ button{font:inherit;cursor:pointer}
     .lbar{width:100%;max-width:300px;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
     .lbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px}
     .lhint{margin:0;font-size:12.5px;color:var(--muted)}
+    .lfb{margin:2px 0 0;padding:8px 12px;border-radius:12px;background:var(--bubble);box-shadow:0 0 0 2px var(--accent) inset;font-size:13.5px;font-weight:600;color:var(--ink)}
     .ltip{margin:6px 0 0;padding:10px 12px;border-radius:14px;background:var(--mint);font-size:14px;line-height:1.45;width:100%;transition:opacity .35s ease}
     .ltip span{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--on-brand);background:var(--brand-deep);padding:1px 8px;border-radius:999px;margin:0 6px 2px 0}
     .ltip b{font-weight:500}
@@ -837,7 +839,10 @@ button{font:inherit;cursor:pointer}
 .fbcard div{flex:1 1 220px;min-width:0}
 .fbcard b{display:block;font-size:16px}
 .fbcard span{display:block;font-size:13.5px;color:var(--muted)}
-.fbgo{text-decoration:none;font-size:15px;padding:12px 22px;flex:none}
+.fbgo{text-decoration:none;font-size:18px;font-weight:700;padding:16px 32px;flex:none;box-shadow:0 3px 0 var(--accent-deep)}
+.fbcard b{font-size:18px}
+.fbmini{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;border-radius:14px;background:var(--bubble);box-shadow:0 0 0 2px var(--accent) inset;font-size:13.5px;font-weight:600}
+.fbmini a{text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 .fb{background:var(--bubble);box-shadow:0 0 0 2px var(--accent) inset}
 .fb .phead .k{background:var(--accent);color:var(--on-accent)}
 </style>
@@ -975,89 +980,143 @@ const CHIPS={
    except through the small "theme hooks" just below it.
    ===================================================================================== */
 const THEME = (()=>{
-  const name="thanksgiving";
-  // cartoon turkey, facing right; hat=true adds the pilgrim hat
-  const turkey=hat=>`
-    <g>${[-80,-52,-24,4,32].map((a,k)=>`<ellipse cx="24" cy="18" rx="6.5" ry="14" fill="${["#C8502E","#EBA33E","#D98F28","#EBA33E","#C8502E"][k]}" transform="rotate(${a} 24 38)"/>`).join("")}</g>
-    <g class="thm-legA"><path d="M24 49v9m-3 0h6" stroke="#D98F28" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>
-    <g class="thm-legB"><path d="M32 49v9m-3 0h6" stroke="#D98F28" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>
-    <ellipse cx="28" cy="40" rx="14" ry="12.5" fill="#8A5A33"/>
-    <path d="M19 39q8-7 15 1q-8 7-15-1z" fill="#A8743F"/>
-    <path d="M36 35q2-5 4.5-8" stroke="#9C6A42" stroke-width="7" stroke-linecap="round" fill="none"/>
-    <circle cx="42" cy="25" r="7.5" fill="#9C6A42"/>
-    <path d="M48.8 24.2l6.2 2.1-6.2 2.1z" fill="#EBA33E"/>
-    <path d="M48.6 28.2q2.4 5.6-.9 7.6q-2.4-3.6.9-7.6z" fill="#C8322E"/>
-    <circle cx="44.2" cy="23.6" r="1.7" fill="#1D2A28"/><circle cx="44.8" cy="23" r=".55" fill="#fff"/>
-    ${hat?`<path d="M36.6 18.6L38.2 7.5h8.6l1.6 11.1z" fill="#1D2A28" stroke="rgba(255,255,255,.6)" stroke-width=".8" stroke-linejoin="round"/>
-    <rect x="37.6" y="13.8" width="9.8" height="3.2" fill="#6B5238"/>
-    <rect x="40.5" y="13.2" width="4" height="4.4" rx=".6" fill="none" stroke="#EBA33E" stroke-width="1.4"/>
-    <ellipse cx="42.5" cy="18.9" rx="9.6" ry="2.3" fill="#1D2A28" stroke="rgba(255,255,255,.6)" stroke-width=".8"/>`:""}`;
+  const name="christmas";
+
+  // little elf facing right, tossing a present toward the sack; reused mirrored for the second elf
+  const elf=(gift,ribbon,delay)=>`
+    <g class="thm-elf" style="animation-delay:${delay}s">
+      <ellipse cx="40" cy="76" rx="4" ry="1.8" fill="#6E4A2E"/><ellipse cx="50" cy="76" rx="4" ry="1.8" fill="#6E4A2E"/>
+      <rect x="38" y="64" width="4" height="11" fill="#C8322E"/><rect x="48" y="64" width="4" height="11" fill="#C8322E"/>
+      <path d="M38 67h4M48 67h4M38 71h4M48 71h4" stroke="#FFFFFF" stroke-width="1.4"/>
+      <path d="M35.5 67L45 46l9.5 21z" fill="#3F7A57"/>
+      <rect x="38.2" y="58.5" width="13.6" height="3" fill="#1D2A28"/><rect x="43.5" y="58.5" width="3" height="3" fill="#EBA33E"/>
+      <path d="M42 50L53 39M47.5 50L56.5 40.5" stroke="#3F7A57" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="53.6" cy="38.6" r="1.9" fill="#F2C9A0"/><circle cx="56.8" cy="40" r="1.9" fill="#F2C9A0"/>
+      <path d="M39.5 40l-4.5-3.5 3 5.5zM50.5 40l4.5-3.5-3 5.5z" fill="#F2C9A0"/>
+      <circle cx="45" cy="40" r="6" fill="#F2C9A0"/>
+      <circle cx="43" cy="40" r=".95" fill="#1D2A28"/><circle cx="47" cy="40" r=".95" fill="#1D2A28"/>
+      <path d="M43 43q2 1.6 4 0" stroke="#1D2A28" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <path d="M38.5 36.5h13L47 23.5q-3-5-7.5-1.5z" fill="#C8322E"/>
+      <rect x="38" y="35" width="14" height="3" rx="1.5" fill="#FFFFFF"/><circle cx="39.5" cy="22" r="2.4" fill="#FFFFFF"/>
+    </g>
+    <g class="thm-gift" style="animation-delay:${delay}s">
+      <rect x="51" y="30" width="9" height="8" rx="1.2" fill="${gift}"/>
+      <path d="M55.5 30v8M51 34h9" stroke="${ribbon}" stroke-width="1.6"/>
+      <circle cx="55.5" cy="29.4" r="1.4" fill="${ribbon}"/>
+    </g>`;
 
   // seasonal packing items (added only for the holiday trip types below)
   const I={
-    layer:{name:"Warm sweater or fleece",category:"Weather gear",qty:1,liters:1.5,essential:true,note:"Late-November evenings get chilly",cold:true,match:/sweater|fleece|hoodie|cardigan/},
-    dish:{name:"Dish or ingredients to bring",category:"Other",qty:1,liters:2,essential:false,note:"Ask the host what's needed",planeNote:"Pies fly fine; gravy counts as liquid",match:/dish to bring|ingredients|side dish|casserole|\bpie\b/},
-    serving:{name:"Serving dish or baking dish",category:"Other",qty:1,liters:3,essential:true,note:"Their kitchen may be short on these",match:/serving dish|baking dish|casserole dish|roasting pan|cookware/},
-    tools:{name:"Your go-to kitchen tools",category:"Other",qty:1,liters:1,essential:false,note:"Meat thermometer, good knife, recipes",match:/kitchen tools?|meat thermometer|chef'?s knife/},
-    leftovers:{name:"Containers or foil for leftovers",category:"Other",qty:1,liters:0.8,essential:false,note:"",match:/leftover|food container|\bfoil\b/},
-    hostGift:{name:"Host gift (wine, flowers or dessert)",category:"Other",qty:1,liters:1,essential:false,note:"A thank-you for having you",match:/host(ess)? gift|gift for (the )?host/},
-    familyGifts:{name:"Small gifts for family",category:"Other",qty:1,liters:1.5,essential:false,note:"The holiday season is kicking off",match:/gifts? for (the )?family|family gifts?/}
+    layer:{name:"Warm sweater (a festive one counts)",category:"Weather gear",qty:1,liters:1.5,essential:true,note:"December nights get cold",cold:true,match:/sweater|fleece|hoodie|cardigan/},
+    gifts:{name:"Gifts for family and friends",category:"Other",qty:1,liters:4,essential:false,note:"Leave room for presents",planeNote:"Don't wrap them: security may open wrapped gifts",match:/gifts? for|presents?\b|^gifts?$/},
+    wrap:{name:"Gift bags, tissue paper and tape",category:"Other",qty:1,liters:0.8,essential:false,note:"Packs flatter than rolls of wrapping paper",match:/gift bags?|wrapping|tissue paper/},
+    outfit:{name:"Holiday outfit for dinner or church",category:"Clothing",qty:1,liters:2,essential:false,note:"For Christmas dinner or a service",match:/holiday outfit|festive outfit|christmas outfit/},
+    hostGift:{name:"Host gift (wine, cookies or a candle)",category:"Other",qty:1,liters:1,essential:false,note:"A thank-you for having you",match:/host(ess)? gift|gift for (the )?host/},
+    tote:{name:"Foldable tote for gifts coming home",category:"Other",qty:1,liters:0.4,essential:false,note:"Room for the presents you get",match:/tote|foldable bag/},
+    batteries:{name:"Batteries and spare charger for new gadgets",category:"Tech",qty:1,liters:0.2,essential:false,note:"Not every gift comes charged",match:/batter/},
+    treats:{name:"Cookies or treats to share",category:"Other",qty:1,liters:1,essential:false,note:"",planeNote:"Baked treats are fine through security",match:/cookie|treats/},
+    stocking:{name:"Stocking stuffers",category:"Other",qty:1,liters:0.5,essential:false,note:"Small gifts pack easily",match:/stocking/},
+    nye:{name:"Party outfit for New Year's Eve",category:"Clothing",qty:1,liters:2,essential:false,note:"Something sparkly or sharp",match:/new year|party outfit/}
   };
+
+  const bulbs=["#E53935","#43A047","#FBC02D","#1E88E5","#E53935","#43A047","#FBC02D","#1E88E5"];
+  const lightPos=[
+    ...[12,26,40,54,68,82].map(x=>`left:${x}%;top:5px`),
+    ...[19,33,47,61,75,89].map(x=>`left:${x}%;top:calc(100% - 5px)`),
+    "left:5px;top:50%","left:calc(100% - 5px);top:50%"
+  ];
 
   return {
     name,
     // added under Pleasure, after the existing trip types
     holidayOptions:[
-      {label:"Thanksgiving with family", items:[I.layer,I.dish,I.hostGift]},
-      {label:"Cooking or hosting at someone else's place", items:[I.layer,I.dish,I.serving,I.tools,I.leftovers]},
-      {label:"Flying or driving home for the holiday", items:[I.layer,I.dish,I.familyGifts]}
+      {label:"Christmas with family", items:[I.layer,I.gifts,I.wrap,I.outfit,I.hostGift,I.tote]},
+      {label:"Flying or driving home for the holidays", items:[I.layer,I.gifts,I.wrap,I.tote,I.batteries]},
+      {label:"Christmas dinner or party at someone's place", items:[I.layer,I.outfit,I.hostGift,I.treats,I.stocking]},
+      {label:"New Year's Eve getaway", items:[I.layer,I.nye]}
     ],
     warmAboveF:65, // skip "cold" items when past-years weather says it's warm there
+    promptHint:"HOLIDAY TRIP (Christmas season): the traveler is likely bringing presents. Include 1-2 tips about traveling with gifts (for flights, don't wrap gifts in your bags since security may need to open them; wrap on arrival or use gift bags; ship bulky gifts ahead), leave room in the bag for gifts going there and coming home, and suggest a festive outfit for Christmas dinner, church or holiday parties where it fits.",
     welcome:{
-      title:"Happy Thanksgiving from PackWise!",
-      text:"Heading somewhere for the holiday? Choose Pleasure, then a holiday trip type, and we'll add seasonal extras to your list."
+      title:"Happy Holidays from PackWise!",
+      text:"Heading somewhere for the holidays? Choose Pleasure, then a holiday trip type, and we'll add Christmas extras to your list, like room for presents and tips for traveling with gifts."
     },
-    welcomeArt:`<svg viewBox="0 0 64 64" aria-hidden="true">${turkey(true)}</svg>`,
-    feedbackArt:`<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(64 0) scale(-1 1)">${turkey(true)}</g></svg>`, // faces the button
-    loaderArt:`<svg class="thm-scene" viewBox="0 0 200 66" aria-hidden="true">
-      <g class="thm-ground"><path d="M-30 64.5h270" stroke="var(--line)" stroke-width="3" stroke-linecap="round" stroke-dasharray="12 10"/></g>
-      <path d="M56 38Q84 44 118 44" stroke="#5E6B68" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <g class="thm-case">
-        <path d="M33 34v-5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v5" fill="none" stroke="var(--brand-deep)" stroke-width="3"/>
-        <rect x="22" y="33" width="36" height="25" rx="6" fill="var(--brand)"/>
-        <path d="M30 38v15M50 38v15" stroke="var(--brand-2)" stroke-width="2" stroke-linecap="round"/>
-        <path d="M37 44l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <g class="thm-wheel"><circle cx="30" cy="60.5" r="3.4" fill="var(--brand-deep)"/><path d="M30 58v5" stroke="#fff" stroke-width="1"/></g>
-        <g class="thm-wheel"><circle cx="50" cy="60.5" r="3.4" fill="var(--brand-deep)"/><path d="M50 58v5" stroke="#fff" stroke-width="1"/></g>
+    welcomeArt:`<svg viewBox="0 0 112 48" aria-hidden="true">
+      <path class="thm-twinkle" d="M58 5l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="#EBA33E"/>
+      <path class="thm-twinkle t2" d="M8 4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#EBA33E"/>
+      <g class="thm-fly">
+        <path d="M44 29Q58 31 70 26" stroke="#6E4A2E" stroke-width="1.4" fill="none"/>
+        <rect x="12" y="15" width="7" height="8" rx="1" fill="#2F7F75"/><path d="M15.5 15v8" stroke="#EBA33E" stroke-width="1.4"/>
+        <rect x="14" y="10" width="6" height="5" rx="1" fill="#EBA33E"/>
+        <circle cx="27" cy="20" r="6" fill="#B3261E"/>
+        <circle cx="28" cy="12" r="4" fill="#F2C9A0"/>
+        <path d="M24.2 12.6q3.8 8 7.6 0z" fill="#FFFFFF"/>
+        <path d="M24.3 9.6Q27 3 34 4Q31.5 6 32 9.6z" fill="#B3261E"/>
+        <rect x="23.6" y="8.4" width="9" height="2.4" rx="1.2" fill="#FFFFFF"/><circle cx="34" cy="4" r="1.6" fill="#FFFFFF"/>
+        <path d="M10 33V18q0-5 5-5h2v12h22q5 0 6-6l3-1v11q0 7-8 7H16q-6 0-6-3z" fill="#C8322E"/>
+        <path d="M10 26h36" stroke="#EBA33E" stroke-width="2.2"/>
+        <path d="M17 35v5M37 35v5" stroke="#EBA33E" stroke-width="2" stroke-linecap="round"/>
+        <path d="M6 40h38q6 0 7-5" stroke="#EBA33E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <g class="thm-deer">
+          <path d="M75 29l-3 9M79 30l1 9M86 30l-1 9M90 29l3 9" stroke="#8A5A33" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="82" cy="26" rx="11" ry="6" fill="#8A5A33"/>
+          <path d="M90 23q4-6 6-9" stroke="#8A5A33" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="99" cy="13" rx="5.2" ry="3.6" fill="#8A5A33"/>
+          <circle cx="104.2" cy="13.4" r="1.6" fill="#1D2A28"/><circle cx="99.4" cy="11.6" r=".9" fill="#1D2A28"/>
+          <path d="M96 10l-3-7M94.4 6.3l-3-1M99 9.5l1-7M99.7 5l3-1.5" stroke="#6B5238" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="91.5" cy="21" r="1.6" fill="#EBA33E"/>
+        </g>
       </g>
-      <g transform="translate(98 5)"><g class="thm-bob">${turkey(true)}</g></g>
+    </svg>`,
+    // the "Give feedback" button gets a string of twinkling Christmas lights around it
+    feedbackWrap:btn=>`<span class="thm-lights">${btn}${lightPos.map((pos,k)=>`<i aria-hidden="true" style="${pos};color:${bulbs[k%bulbs.length]};animation-delay:${(k%4)*0.35}s"></i>`).join("")}</span>`,
+    loaderArt:`<svg class="thm-scene" viewBox="0 0 200 82" aria-hidden="true">
+      ${[[18,0],[64,.7],[136,1.3],[182,.3],[160,1.9],[34,1.5],[110,2.2]].map(([x,d])=>`<circle class="thm-snow" cx="${x}" cy="3" r="1.5" fill="#BFD7EA" style="animation-delay:${d}s"/>`).join("")}
+      <path d="M2 78.5h196" stroke="#DCEAF7" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="100" cy="45" rx="12" ry="3.6" fill="#6E1B17"/>
+      ${elf("#2F7F75","#EBA33E",0)}
+      <g transform="translate(200 0) scale(-1 1)" style="transform-box:view-box;transform-origin:0 0">${elf("#EBA33E","#C8322E",0.8)}</g>
+      <path d="M86 78Q75 60 88.5 46.5H111.5Q125 60 114 78Z" fill="#B3261E"/>
+      <path d="M88 47.5q12 5 24 0" stroke="#EBA33E" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M93 60q2 8 0 14" stroke="#8E1D18" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     </svg>`,
     css:`
-      .thm-welcome{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0 12px;padding:10px 14px 10px 10px;border-radius:18px;background:#FBE3C8;color:#3A2516;box-shadow:0 0 0 2px #EBA33E inset}
-      .thm-welcome svg{width:52px;height:52px}
-      .thm-welcome b{display:block;font-size:15.5px}
-      .thm-welcome span{display:block;font-size:13px;line-height:1.4;color:#5C4330}
-      .fbcard .thm-fbwrap{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:inherit;color:inherit}
-      .thm-fbmascot{display:block;width:54px;height:54px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-      .thm-fbmascot svg{width:100%;height:100%;transform-origin:50% 100%;animation:thmhop 4.5s ease-in-out infinite}
-      @keyframes thmhop{0%,84%,100%{transform:translateY(0) rotate(0)}88%{transform:translateY(-6px) rotate(-6deg)}92%{transform:translateY(0) rotate(0)}95%{transform:translateY(-3px) rotate(4deg)}}
-      .thm-scene{width:200px;height:auto;margin-top:-4px}
+      .thm-welcome{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0 12px;padding:10px 14px 10px 10px;border-radius:18px;background:#FDECEA;color:#3A1714;box-shadow:0 0 0 2px #B3261E inset}
+      .thm-welcome svg{width:104px;height:46px}
+      .thm-welcome b{display:block;font-size:15.5px;color:#9E2019}
+      .thm-welcome span{display:block;font-size:13px;line-height:1.4;color:#5C2E2A}
+      .thm-welcome svg *{transform-box:fill-box}
+      .thm-fly{animation:thmfly 1.4s ease-in-out infinite alternate}
+      @keyframes thmfly{from{transform:translateY(1.2px)}to{transform:translateY(-1.6px)}}
+      .thm-twinkle{transform-origin:center;animation:thmtwinkle 1.6s ease-in-out infinite}
+      .thm-twinkle.t2{animation-delay:.8s}
+      @keyframes thmtwinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+      @media (max-width:420px){.thm-welcome{grid-template-columns:96px minmax(0,1fr)}.thm-welcome svg{width:96px;height:43px}}
+
+      /* feedback button wrapped in Christmas lights */
+      .fbcard .thm-lights{position:relative;display:inline-block;flex:none;padding:14px 16px;font-size:inherit;color:inherit}
+      .thm-lights::before{content:"";position:absolute;inset:5px;border-radius:999px;border:1.5px solid #2E5E46}
+      .thm-lights i{position:absolute;width:8px;height:11px;border-radius:50% 50% 45% 45%;background:currentColor;transform:translate(-50%,-50%);box-shadow:0 0 8px 2px currentColor;animation:thmbulb 1.4s ease-in-out infinite}
+      @keyframes thmbulb{0%,100%{opacity:1;box-shadow:0 0 9px 3px currentColor}50%{opacity:.3;box-shadow:0 0 0 0 currentColor}}
+      .thm-lights .fbgo{position:relative;background:#B3261E;color:#FFFFFF;box-shadow:0 3px 0 #7E1A15}
+      .thm-lights .fbgo:hover{background:#962019}
+
+      /* loading screen: elves packing presents into a sack */
+      #loader .lanim{display:none}
+      .thm-scene{width:210px;height:auto}
       .thm-scene *{transform-box:fill-box}
-      .thm-ground{animation:thmground .9s linear infinite}
-      @keyframes thmground{to{transform:translateX(-22px)}}
-      .thm-bob{animation:thmbob .45s ease-in-out infinite alternate}
-      @keyframes thmbob{to{transform:translateY(-1.6px)}}
-      .thm-legA,.thm-legB{transform-origin:50% 0}
-      .thm-scene .thm-legA{animation:thmstep .45s ease-in-out infinite alternate}
-      .thm-scene .thm-legB{animation:thmstep .45s ease-in-out infinite alternate-reverse}
-      @keyframes thmstep{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
-      .thm-case{animation:thmbob .3s ease-in-out infinite alternate}
-      .thm-wheel{transform-origin:center;animation:thmspin .6s linear infinite}
-      @keyframes thmspin{to{transform:rotate(-360deg)}}
-      :root[data-theme="dark"] .thm-welcome{background:#3A2A1B;color:#FBEBDD}
-      :root[data-theme="dark"] .thm-welcome span{color:#E5CDB6}
-      @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .thm-welcome{background:#3A2A1B;color:#FBEBDD}:root:not([data-theme="light"]) .thm-welcome span{color:#E5CDB6}}
-      @media (prefers-reduced-motion:reduce){.thm-fbmascot svg,.thm-ground,.thm-bob,.thm-scene .thm-legA,.thm-scene .thm-legB,.thm-case,.thm-wheel{animation:none}}
+      .thm-elf{animation:thmhop .8s ease-in-out infinite alternate}
+      @keyframes thmhop{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+      .thm-gift{opacity:0;transform-origin:center;animation:thmtoss 1.6s ease-in infinite}
+      @keyframes thmtoss{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:1}50%{transform:translate(22px,-16px) rotate(160deg)}80%{opacity:1;transform:translate(44px,0) rotate(320deg)}100%{opacity:0;transform:translate(44px,9px) rotate(360deg)}}
+      .thm-snow{animation:thmsnow 2.6s linear infinite;opacity:0}
+      @keyframes thmsnow{0%{opacity:0;transform:translateY(0)}12%{opacity:1}100%{opacity:0;transform:translateY(70px)}}
+
+      :root[data-theme="dark"] .thm-welcome{background:#3A1A18;color:#FBE4E1}
+      :root[data-theme="dark"] .thm-welcome b{color:#FFB4AB}
+      :root[data-theme="dark"] .thm-welcome span{color:#EBC7C2}
+      @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .thm-welcome{background:#3A1A18;color:#FBE4E1}:root:not([data-theme="light"]) .thm-welcome b{color:#FFB4AB}:root:not([data-theme="light"]) .thm-welcome span{color:#EBC7C2}}
+      @media (prefers-reduced-motion:reduce){.thm-fly,.thm-twinkle,.thm-lights i,.thm-elf,.thm-gift,.thm-snow{animation:none}.thm-gift{opacity:1}}
     `
   };
 })();
@@ -1083,10 +1142,15 @@ function themeSeasonalItems(items,t,weather,bags){
   });
   return out;
 }
-// puts the theme's mascot beside the "Give feedback" button; tapping it opens the same survey
+// wraps the "Give feedback" button in the theme's decoration (Christmas lights this season)
 function themeFeedbackButton(btn){
-  if(!THEME||!THEME.feedbackArt) return btn;
-  return `<span class="thm-fbwrap">${btn}<a class="thm-fbmascot" href="${FEEDBACK_URL}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" title="Give feedback">${THEME.feedbackArt}</a></span>`;
+  if(!THEME||!THEME.feedbackWrap) return btn;
+  return THEME.feedbackWrap(btn);
+}
+// extra guidance for the AI on holiday trips; empty for every other trip
+function themePromptHint(t){
+  const h=themeHoliday(t);
+  return h&&THEME.promptHint?THEME.promptHint:"";
 }
 (function themeInit(){
   if(!THEME) return;
@@ -1490,6 +1554,7 @@ function render(){
     </div>
     ${tabsHtml}
     ${suitcaseSays(s,mine,total,usable,ab,nb)}
+    ${s.example?"":`<div class="fbmini"><span>Trying PackWise? Tell us what you think.</span><a class="ghost" href="${FEEDBACK_URL}" target="_blank" rel="noopener">Give feedback</a></div>`}
     ${recheckHtml}
     ${airlineCheck(t,ab,mine)}
     ${carHtml}
@@ -1519,7 +1584,7 @@ function render(){
     ${roadHtml}
     ${remindHtml}
     ${s.example?"":`<div class="fbcard">
-      <div><b>How did PackWise do?</b><span>7 quick questions, about 2 minutes. Your honest feedback shapes what we build next.</span></div>
+      <div><b>How did PackWise do?</b><span>Please take our survey. It should take 3 to 4 minutes. Your honest feedback shapes what we build next.</span></div>
       ${themeFeedbackButton(`<a class="go fbgo" href="${FEEDBACK_URL}" target="_blank" rel="noopener">Give feedback</a>`)}
     </div>`}
   `;
@@ -2248,6 +2313,7 @@ function buildPrompt(t,hasImg){
 Today's date: ${today}.
 Trip: ${t.dest}, leaving ${t.start}, returning ${t.end} (${t.nights} nights). Trip type: ${t.purpose}${t.customPurpose?" (typed by the traveler in their own words: tailor the days, outfits and list to it)":""}. Laundry available: ${t.laundry?"yes":"no"}.
 ${travelRule(t)}
+${themePromptHint(t)}
 ${nb>1?`The traveler is bringing ${nb} bags:\n${bags.map((b,k)=>`Bag ${k+1}: ${b.bagName}, about ${b.bagL} liters`).join("\n")}`:`Bag: ${t.bagName}, about ${t.bagL} liters.`}
 ${styleRule(t.style)}
 ${toiletryRule(t.style)}
