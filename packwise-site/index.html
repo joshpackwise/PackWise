@@ -275,6 +275,25 @@ button{font:inherit;cursor:pointer}
 .item.new{background:var(--bubble);border-radius:8px}
 .item .flag{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);padding:1px 6px;border-radius:999px;margin-left:6px}
 .item .flag.opt{color:var(--muted);background:var(--line)}
+.item .miss{grid-column:2/-1;min-width:0}
+.misslink{border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;font-weight:600;color:var(--brand-deep);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.shopbox{margin-top:6px;padding:12px;border-radius:14px;background:var(--mint);display:flex;flex-direction:column;gap:8px;min-width:0}
+.shopbox .sbh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.shopbox .sbh b{font-size:14px}
+.shopbox .sbl{margin:4px 0 0;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sbbtns{display:flex;flex-wrap:wrap;gap:6px}
+.sbbtns a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--surface);border:2px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:600;text-decoration:none}
+.sbbtns a.top{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nearrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end}
+.nearrow label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;min-width:0}
+.nearrow input,.nearrow select{width:100%;min-height:44px;box-sizing:border-box}
+.nearrow .go{grid-column:1/-1;min-height:44px;padding:10px 16px;font-size:14px}
+.nearlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nearlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface)}
+.nearlist b{font-size:14px;overflow-wrap:anywhere}
+.nearlist small{grid-column:1;font-size:12px;color:var(--muted)}
+.nearlist a{grid-row:1/span 2;grid-column:2;font-size:13px;font-weight:600;color:var(--brand-deep);white-space:nowrap}
+.nearmsg{margin:0;font-size:13px}
 .tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
 .progress{font-size:13px;font-weight:600;color:var(--brand-deep)}
@@ -323,7 +342,7 @@ button{font:inherit;cursor:pointer}
     <p>Imagine if your suitcase could talk to you.</p>
     <div class="what">Tell PackWise where you're going and it builds your packing list from the weather, checks that your bag fits, and talks you through packing.</div>
     <div class="vet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Veteran owned and operated</div>
-    <small>Never guess what to pack again. Prototype v0.26</small>
+    <small>Never guess what to pack again. Prototype v0.27</small>
   </div>
   <style>
   .hero .what{font-size:14.5px;line-height:1.45;color:var(--on-band);margin-top:8px;max-width:60ch}
@@ -1610,6 +1629,7 @@ function render(){
           <input type="checkbox" id="it${ix}" data-k="${esc(k)}" ${checked[k]?"checked":""}>
           <label for="it${ix}"><span class="nm">${i.qty>1?i.qty+" × ":""}${esc(i.name)}</span>${i.wear?'<span class="flag">wear</span>':""}${!i.essential?'<span class="flag opt">optional</span>':""}${i.note?`<span class="nt">${esc(i.note)}</span>`:""}</label>
           <span class="vol">${i.wear?"—":vol(i).toFixed(1)+" L"}</span>
+          ${missRow(s,i,k,checked[k])}
         </li>`}).join("")}</ul></div>`).join("")}
     </div>
     ${s.tips&&s.tips.length?`<div class="cat"><h3>Packing tips</h3><ul class="tips">${s.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
@@ -2026,6 +2046,131 @@ async function recheck(){
 const SHOW_SHOP=false;  // turn on (true) once the affiliate account is set up
 const AMAZON_TAG="";   // add your Amazon Associates tag here (e.g. "packwise-20") once you're approved
 function shopLink(q){return "https://www.amazon.com/s?k="+encodeURIComponent(q)+(AMAZON_TAG?"&tag="+encodeURIComponent(AMAZON_TAG):"")}
+/* ---------- "Don't have it?" : buy online or find a store nearby ---------- */
+// Store links are plain searches for now. Once affiliate accounts are approved, add the tags here.
+const TARGET_TAG="", WALMART_TAG="";
+const SHOPS={
+  amazon:["Amazon",q=>shopLink(q)],
+  target:["Target",q=>"https://www.target.com/s?searchTerm="+encodeURIComponent(q)+(TARGET_TAG?"&"+TARGET_TAG:"")],
+  walmart:["Walmart",q=>"https://www.walmart.com/search?q="+encodeURIComponent(q)+(WALMART_TAG?"&"+WALMART_TAG:"")],
+  nordstrom:["Nordstrom",q=>"https://www.nordstrom.com/sr?keyword="+encodeURIComponent(q)],
+  macys:["Macy's",q=>"https://www.macys.com/shop/featured/"+encodeURIComponent(q)],
+  rei:["REI",q=>"https://www.rei.com/search?q="+encodeURIComponent(q)],
+  dicks:["Dick's",q=>"https://www.dickssportinggoods.com/search/SearchDisplay?searchTerm="+encodeURIComponent(q)],
+  bestbuy:["Best Buy",q=>"https://www.bestbuy.com/site/searchpage.jsp?st="+encodeURIComponent(q)]
+};
+// Each kind of item goes to the stores that fit it best, specialty store first.
+const SHOP_GROUPS={
+  dress:{online:["nordstrom","macys","amazon"],label:"dress clothes"},
+  outdoor:{online:["rei","dicks","amazon"],label:"cold-weather and outdoor gear"},
+  tech:{online:["bestbuy","target","amazon"],label:"electronics"},
+  toiletries:{online:["target","walmart","amazon"],label:"toiletries"},
+  clothes:{online:["target","walmart","amazon"],label:"clothing"}
+};
+function shopGroup(i){
+  const n=(i.name+" "+(i.note||"")).toLowerCase();
+  if(i.category==="Documents"||/passport|driver'?s license|\bid\b|boarding pass|ticket|insurance card|\bcash\b|credit card|confirmation|reservation|prescription/.test(i.name.toLowerCase())) return null;
+  if(/\bsuits?\b|blazer|sport coat|dress shirt|button[- ]?(up|down)|\bties?\b|necktie|slacks|dress pants|trousers|dress shoes|oxfords|loafers|heels|\bdress(es)?\b|blouse|skirt|\bbelt\b|cufflinks?|pocket square/.test(n)) return "dress";
+  if(i.category==="Weather gear"||/coat|parka|jacket|boots|gloves|mittens|beanie|\bhat\b|scarf|thermal|base layer|umbrella|rain|wool socks/.test(n)) return "outdoor";
+  if(i.category==="Tech"||/charger|cable|adapter|power bank|headphones|earbuds|laptop|batter(y|ies)|cord/.test(n)) return "tech";
+  if(i.category==="Toiletries"||/tooth|shampoo|conditioner|deodorant|razor|shaving|soap|body wash|lotion|sunscreen|lip balm|floss|contact lens|tampon|pads?\b|hair|comb|brush|medicine|pain reliever|vitamins/.test(n)) return "toiletries";
+  return "clothes";
+}
+function shopQuery(i,g){
+  let q=i.name.replace(/^\d+\s*(x|×)\s*/i,"").replace(/\(.*?\)/g,"").trim();
+  const st=state.trip&&state.trip.style;
+  if((g==="dress"||g==="clothes"||g==="outdoor")&&!/\b(men|women)/i.test(q)){
+    if(st==="mens") q="men's "+q; else if(st==="womens") q="women's "+q;
+  }
+  return q;
+}
+let missOpen=null;                       // which item's box is open (one at a time)
+let near=store.get("pw-near")||{zip:"",radius:10};
+const nearCache={};                      // "zip|radius|group" -> {status, list, err}
+function missRow(s,i,k,isChecked){
+  if(s.example||isChecked) return "";
+  const g=shopGroup(i); if(!g) return "";
+  if(missOpen!==k) return `<div class="miss"><button type="button" class="misslink" data-miss="${esc(k)}">Don't have it?</button></div>`;
+  const q=shopQuery(i,g), G=SHOP_GROUPS[g];
+  const links=G.online.map((id,n)=>`<a class="${n===0?"top":""}" href="${SHOPS[id][1](q)}" target="_blank" rel="noopener sponsored">${SHOPS[id][0]}</a>`).join("");
+  const res=nearCache[`${near.zip}|${near.radius}|${g}`];
+  let resHtml="";
+  if(res&&res.status==="loading") resHtml=`<p class="nearmsg">Looking for stores within ${near.radius} miles…</p>`;
+  else if(res&&res.status==="error") resHtml=`<p class="nearmsg">${esc(res.err)}</p>`;
+  else if(res&&res.status==="done"){
+    resHtml=res.list.length
+      ? `<ul class="nearlist">${res.list.map(p=>`<li><b>${esc(p.name)}</b><small>${esc(p.kind)} · ${p.mi<1?"under 1":p.mi.toFixed(p.mi<10?1:0)} mi${p.town?" · "+esc(p.town):""}</small><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+" "+(p.town||"")+" "+p.lat+","+p.lon)}" target="_blank" rel="noopener">Directions</a></li>`).join("")}</ul>`
+      : `<p class="nearmsg">No stores for ${esc(G.label)} found within ${near.radius} miles. Try a bigger radius.</p>`;
+    resHtml+=`<a class="misslink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+" near "+near.zip)}" target="_blank" rel="noopener">Search Google Maps for "${esc(q)}" instead</a>`;
+  }
+  return `<div class="miss"><div class="shopbox">
+    <div class="sbh"><b>Get it before you go</b><button type="button" class="ghost" data-miss-close>Close</button></div>
+    <p class="sbl">Buy online</p>
+    <div class="sbbtns">${links}</div>
+    <p class="sbl">Or pick it up in person</p>
+    <div class="nearrow">
+      <label>ZIP code<input id="nearZip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="13210" value="${esc(near.zip)}"></label>
+      <label>Within<select id="nearRad">${[5,10,25,50].map(r=>`<option value="${r}" ${Number(near.radius)===r?"selected":""}>${r} miles</option>`).join("")}</select></label>
+      <button type="button" class="go" data-near="${g}">Find stores near me</button>
+    </div>
+    ${resHtml}
+    <p class="acnote">Links search each store for this item. Stores nearby may not have it in stock, so call ahead.</p>
+  </div></div>`;
+}
+const NEAR_KIND={department_store:"Department store",clothes:"Clothing store",outdoor:"Outdoor gear",sports:"Sporting goods",electronics:"Electronics",chemist:"Pharmacy",pharmacy:"Pharmacy",supermarket:"Supermarket",variety_store:"Discount store"};
+function nearQuery(g,m,lat,lon){
+  const A=`(around:${m},${lat},${lon})`, dept=`nwr["shop"="department_store"]["name"]${A};`;
+  if(g==="dress") return dept+`nwr["shop"="clothes"]["name"~"Wearhouse|Jos. A. Bank|Macy|Nordstrom|Kohl|Penney|Burlington|Marshalls|Maxx|Dillard|Belk|Banana Republic|Express|Brooks Brothers|Ann Taylor|Suit|Tailor",i]${A};`;
+  if(g==="outdoor") return dept+`nwr["shop"~"^(outdoor|sports)$"]["name"]${A};`;
+  if(g==="tech") return dept+`nwr["shop"="electronics"]["name"]${A};`;
+  if(g==="toiletries") return dept+`nwr["shop"="chemist"]["name"]${A};nwr["amenity"="pharmacy"]["name"]${A};`;
+  return dept+`nwr["shop"="clothes"]["name"~"Old Navy|Gap|H&M|Uniqlo|Kohl|Burlington|Marshalls|Maxx|Ross|Primark|Target|Walmart",i]${A};`;
+}
+function miles(a,b,c,d){const R=3958.8,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+async function overpass(g,radiusMi,lat,lon){
+  const q=`[out:json][timeout:25];(${nearQuery(g,Math.round(radiusMi*1609.34),lat,lon)});out center 300;`;
+  const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
+  if(!r.ok) throw new Error("overpass");
+  const j=await r.json(), seen=new Set();
+  return (j.elements||[]).map(e=>{
+    const la=e.lat??(e.center&&e.center.lat), lo=e.lon??(e.center&&e.center.lon), t=e.tags||{};
+    if(la==null||!t.name) return null;
+    const kind=NEAR_KIND[t.shop]||NEAR_KIND[t.amenity]||"Store";
+    return {name:t.name,kind,town:t["addr:city"]||"",lat:la.toFixed(5),lon:lo.toFixed(5),mi:miles(lat,lon,la,lo)};
+  }).filter(p=>{if(!p||p.mi>radiusMi)return false;const id=p.name.toLowerCase()+"|"+p.lat.slice(0,-2)+p.lon.slice(0,-2);if(seen.has(id))return false;seen.add(id);return true})
+    .sort((a,b)=>a.mi-b.mi);
+}
+async function findNear(g){
+  const zip=($("#nearZip")?.value||"").trim(), radius=Number($("#nearRad")?.value||10);
+  near={zip,radius}; store.set("pw-near",near);
+  const ck=`${zip}|${radius}|${g}`;
+  if(!/^\d{5}$/.test(zip)){nearCache[ck]={status:"error",err:"Enter a 5-digit US ZIP code."};render();return}
+  if(nearCache[ck]&&nearCache[ck].status==="done"){render();return}
+  nearCache[ck]={status:"loading"}; render();
+  try{
+    const zr=await fetch("https://api.zippopotam.us/us/"+zip);
+    if(!zr.ok){nearCache[ck]={status:"error",err:"We couldn't find that ZIP code. Check it and try again."};render();return}
+    const pl=(await zr.json()).places[0], lat=Number(pl.latitude), lon=Number(pl.longitude);
+    let list=await overpass(g,Math.min(radius,5),lat,lon);       // nearest first, so big cities stay quick
+    if(list.length<6&&radius>5) list=await overpass(g,radius,lat,lon);
+    nearCache[ck]={status:"done",list:list.slice(0,8)};
+  }catch(err){
+    nearCache[ck]={status:"error",err:"The store finder is busy right now. Try again in a minute, or use the online stores above."};
+  }
+  render();
+}
+$("#result").addEventListener("click",e=>{
+  const m=e.target.closest("[data-miss]"); if(m){missOpen=m.dataset.miss; render(); return}
+  if(e.target.closest("[data-miss-close]")){missOpen=null; render(); return}
+  const n=e.target.closest("[data-near]"); if(n){findNear(n.dataset.near); return}
+});
+$("#result").addEventListener("change",e=>{
+  if(e.target.id==="nearZip"||e.target.id==="nearRad"){near={zip:($("#nearZip").value||"").trim(),radius:Number($("#nearRad").value)}; store.set("pw-near",near)}
+});
+$("#result").addEventListener("keydown",e=>{
+  if(e.target.id==="nearZip"&&e.key==="Enter"){e.preventDefault(); const b=document.querySelector("[data-near]"); if(b) findNear(b.dataset.near)}
+});
+
 function hasKids(t){return /\b(kids?|child(ren)?|son|daughter|baby|babies|toddlers?|infant|family)\b/i.test([t.itinerary,t.purposeOther,t.purpose,t.extra,t.notes].filter(Boolean).join(" "))}
 function carCheck(s){
   const t=s.trip; if(s.example||t.travel!=="car"||!t.car) return "";
